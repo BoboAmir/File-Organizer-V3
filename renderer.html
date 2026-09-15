@@ -1,0 +1,297 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Auto File Organizer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel2: rgba(255, 255, 255, 0.08);
+        --text: rgba(255, 255, 255, 0.9);
+        --muted: rgba(255, 255, 255, 0.65);
+        --accent: #7c5cff;
+        --good: #38d996;
+        --bad: #ff4d6d;
+        --ring: rgba(124, 92, 255, 0.35);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+        color: var(--text);
+        background: radial-gradient(1200px 800px at 10% 10%, rgba(124,92,255,0.25), transparent 60%),
+                    radial-gradient(900px 600px at 90% 20%, rgba(56,217,150,0.18), transparent 60%),
+                    var(--bg);
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .shell {
+        width: min(980px, 100%);
+        height: min(640px, 100%);
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 16px;
+      }
+
+      .topbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        background: var(--panel);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 18px;
+        backdrop-filter: blur(10px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(124,92,255,1), rgba(56,217,150,1));
+        box-shadow: 0 10px 30px rgba(124,92,255,0.25);
+      }
+      .brand h1 {
+        font-size: 16px;
+        margin: 0;
+        line-height: 1.1;
+      }
+      .brand p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      button {
+        cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: var(--panel2);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: 150ms ease;
+      }
+      button:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); }
+      button.primary {
+        background: linear-gradient(135deg, rgba(124,92,255,1), rgba(124,92,255,0.8));
+        border-color: rgba(124,92,255,0.5);
+        box-shadow: 0 10px 30px rgba(124,92,255,0.15);
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+        height: 100%;
+      }
+
+      .dropzone {
+        background: var(--panel);
+        border: 1px dashed rgba(255,255,255,0.18);
+        border-radius: 22px;
+        padding: 20px;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 14px;
+        backdrop-filter: blur(10px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .dropzone.active {
+        border-color: rgba(124,92,255,0.9);
+        box-shadow: 0 0 0 6px var(--ring);
+      }
+
+      .dz-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .dz-title {
+        display: grid;
+        gap: 4px;
+      }
+
+      .dz-title h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .dz-title span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .pill {
+        font-size: 12px;
+        padding: 7px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.06);
+        color: var(--muted);
+        max-width: 360px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .dz-body {
+        border-radius: 18px;
+        background: rgba(0,0,0,0.16);
+        border: 1px solid rgba(255,255,255,0.08);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 24px;
+      }
+
+      .dz-body .big {
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+      .dz-body .small {
+        color: var(--muted);
+        font-size: 13px;
+        max-width: 420px;
+        line-height: 1.4;
+      }
+
+      .side {
+        background: var(--panel);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 22px;
+        padding: 16px;
+        backdrop-filter: blur(10px);
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .side h3 {
+        margin: 2px 0 0 0;
+        font-size: 14px;
+        color: rgba(255,255,255,0.85);
+      }
+
+      .log {
+        background: rgba(0,0,0,0.16);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 18px;
+        padding: 10px;
+        overflow: auto;
+        min-height: 0;
+      }
+
+      .entry {
+        padding: 10px 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.03);
+        margin-bottom: 8px;
+      }
+      .entry:last-child { margin-bottom: 0; }
+
+      .entry .top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .badge {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.12);
+        color: rgba(255,255,255,0.85);
+      }
+      .badge.ok { background: rgba(56,217,150,0.12); border-color: rgba(56,217,150,0.25); }
+      .badge.err { background: rgba(255,77,109,0.12); border-color: rgba(255,77,109,0.25); }
+
+      .entry .msg {
+        font-size: 12px;
+        color: rgba(255,255,255,0.75);
+        line-height: 1.35;
+      }
+
+      .hint {
+        margin-top: 10px;
+        font-size: 12px;
+        color: rgba(255,255,255,0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>Auto File Organizer</h1>
+            <p>Drop files → instantly categorized & moved on disk</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="pill" id="rootPill">Library: (not set)</div>
+          <button class="primary" id="chooseBtn">Choose Library Folder</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-head">
+            <div class="dz-title">
+              <h2>Drag & Drop</h2>
+              <span>No prompts. The organizer decides categories + subfolders automatically.</span>
+            </div>
+          </div>
+
+          <div class="dz-body">
+            <div>
+              <div class="big">Drop files here</div>
+              <div class="small">
+                We’ll move them into your chosen Library Folder (visible in Finder/File Explorer),
+                create folders if needed, rename unclear files, and avoid duplicates.
+              </div>
+              <div class="hint">Tip: You can drop multiple files at once.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <h3>Activity</h3>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>
