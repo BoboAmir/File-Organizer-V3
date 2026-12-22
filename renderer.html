@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <title>Auto File Organizer</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Only the app's own script file may run here, and the window can't talk to the internet -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
     <style>
       :root {
         --bg: #0b1220;

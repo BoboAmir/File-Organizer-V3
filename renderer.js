@@ -5,6 +5,8 @@ const rootPill = document.getElementById("rootPill");
 const dropzone = document.getElementById("dropzone");
 const logEl = document.getElementById("log");
 
+// File names go in as plain text, never as HTML: a file named like a piece of code would otherwise run in this window.
+// detail is text, or a list of texts and elements.
 function addLog({ ok, title, detail }) {
   const div = document.createElement("div");
   div.className = "entry";
@@ -13,10 +15,18 @@ function addLog({ ok, title, detail }) {
       <span class="badge ${ok ? "ok" : "err"}">${ok ? "OK" : "ERROR"}</span>
       <span style="font-size:11px;color:rgba(255,255,255,0.55)">${new Date().toLocaleTimeString()}</span>
     </div>
-    <div style="font-weight:800;font-size:12px;margin-bottom:4px;color:rgba(255,255,255,0.92)">${title}</div>
-    <div class="msg">${detail}</div>
+    <div class="name" style="font-weight:800;font-size:12px;margin-bottom:4px;color:rgba(255,255,255,0.92)"></div>
+    <div class="msg"></div>
   `;
+  div.querySelector(".name").textContent = title;
+  div.querySelector(".msg").append(...[].concat(detail));
   logEl.prepend(div);
+}
+
+function bold(text) {
+  const b = document.createElement("b");
+  b.textContent = text;
+  return b;
 }
 
 chooseBtn.addEventListener("click", async () => {
@@ -47,8 +57,8 @@ dropzone.addEventListener("drop", async (e) => {
 
   const filePaths = [];
   for (const item of e.dataTransfer.files) {
-    // Electron provides .path
-    if (item.path) filePaths.push(item.path);
+    const filePath = window.api.pathForFile(item);
+    if (filePath) filePaths.push(filePath);
   }
 
   if (!filePaths.length) {
@@ -62,12 +72,12 @@ dropzone.addEventListener("drop", async (e) => {
 
   for (const r of results) {
     if (!r.ok) {
-      addLog({ ok: false, title: "Failed", detail: `${r.filePath}<br/>${r.error}` });
+      addLog({ ok: false, title: "Failed", detail: [r.filePath, document.createElement("br"), r.error] });
     } else {
       addLog({
         ok: true,
         title: "Moved",
-        detail: `${r.originalName} → <b>${r.categoryPath}</b>/<b>${r.finalName}</b>`
+        detail: [`${r.originalName} → `, bold(r.categoryPath), "/", bold(r.finalName)]
       });
     }
   }
